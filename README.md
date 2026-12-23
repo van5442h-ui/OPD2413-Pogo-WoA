@@ -1,243 +1,37 @@
-# OnePlus-Pad-2-Pro-Keyboard-Driver
-Keyboard driver for OnePlus Pad 2 pro running Windows 11 ARM64
+# 一加平板 2 Pro 磁吸键盘 · Windows 11 ARM64
 
-### OnePlus Pad 2 Pro Original Keyboard & Touchpad Driver for Windows 11 ARM64
+通过原装键盘的金属触点使用键盘和触控板，无需蓝牙配对。社区实验版，驱动 **R10.1 / 0.8.3.1**，四指桌面助手 **R10.2**。
 
-**Bring the original OnePlus magnetic keyboard and touchpad to Windows on ARM.**
+**[下载 ARM64 测试包](dist/OPD2413-Pogo-WoA-v0.8.3.1-R10.2-ARM64.zip?raw=true)** · [SHA-256](dist/SHA256SUMS.txt) · [安装与回退](INSTALL.md) · [构建与测试](BUILD.md)
 
-[简体中文](#简体中文) · [English](#english)
+ZIP SHA-256  `7f7690e2fa4d44ba9052d8f80a4cd377653d6896d3d774c3c221fe9068c47b11`
 
----
+> 只适用于 OPD2413（erhai / SM8750）的特定 WoA 固件和原装触点键盘。驱动直接访问主板时钟、GPIO 和串口，其他机型或固件可能卡死、蓝屏或无法启动。请先备份系统，备好触屏或 USB 输入设备以及恢复介质。
+>
+> 内核驱动使用本地测试签名，未获微软认证。仅供已启用测试签名的开发系统使用。测试模式会放宽整台机器对驱动签名的要求。安装会增加本机的证书信任。四指助手是可选的未签名普通用户程序。
 
-## 简体中文
+## 键位和手势
 
-### 项目介绍
+| 操作 | Windows 功能 |
+| --- | --- |
+| 左下角搜索键 + `1 … 9 0 - =` | F1 至 F12，搜索键用作 Fn |
+| 顶排按键 | Esc、亮度、触控板开关、截图、播放、上下曲、静音、音量、Del 等 |
+| 麦克风 / 锁屏 | Win+Alt+K（需应用支持） / Win+L |
+| 单指滑动、轻点或按下 | 移动指针、左键 |
+| 双指滑动、轻点或按下 | 内容跟随手指滚动、右键 |
+| 三指轻点 | 鼠标侧键 XButton1，常用于返回 |
+| 三指机械按下 | 鼠标中键，支持按住、拖动和释放 |
+| 四指向左滑 | 下一个桌面。在最后一个桌面时，新建并切换过去 |
+| 四指向右滑 | 上一个桌面 |
 
-这是一个面向 **OnePlus Pad 2 Pro（OPD2413）** 的 Windows 11 ARM64 社区驱动项目。
+四指动作需要运行助手。它读取本地桌面状态并模拟 Windows 快捷键。系统无法确认末尾位置时，左滑只尝试切换。按住修饰键、锁屏或连续快速滑动时可能跳过操作。手动返回可按 Win+Ctrl+←。
 
-项目旨在让一加平板 2 Pro 的原装磁吸键盘及触控板能够在 Windows on ARM 环境下工作，通过设备底部的 Pogo Pin 金属触点进行通信，无需蓝牙配对。
+## 兼容性与验证范围
 
-目前已经实现：
+- INF 最低版本为 Windows 11 ARM64 Build 26100，要求 KMDF 1.33、VHF 和 `ACPI\ERKB8750\0`。单台 OPD2413 的 Windows 11 ARM64 Build 28000.1575 上实测，硬件 ID 相同也不能证明固件兼容。
+- 本机验证了打字、Fn 组合、音量和亮度、轻点、滚动、三指侧键与中键按住/释放、四指来回切换。自动创建第 3 个桌面在上一版助手上实测，R10.2 已通过末尾判断自测和来回滑动复测。
+- R9 做过整机重启验证。本版本组合尚未完成跨设备、冷启动和睡眠恢复验证。早期助手切换时遇到过资源管理器重启，原因未确定。R10.2 已移除对 Explorer 内部 COM 接口的调用。
+- 通过 VHF 上报键盘、鼠标和媒体键。手势在驱动内识别，不提供 Windows 精确式触摸板设置。未适配蓝牙模式。
+- 本地诊断只保存初始化信息、分类计数和最近一次四指方向与时间计数，不保存输入文本或触点轨迹。反馈时请只提供版本、复现步骤和必要计数，隐去个人信息。
 
-- 原装键盘输入及 Fn 组合键
-- 亮度、音量、媒体控制等功能键
-- 触控板指针移动与单击
-- 双指滚动与右键操作
-- 三指侧键及中键操作
-- 四指左右滑动切换 Windows 虚拟桌面
-- 自动创建并切换虚拟桌面（桌面助手）
-
-<sub>Community-developed project · Experimental release</sub>
-
-### 当前版本
-
-| 组件 | 版本 |
-|---|---|
-| 内核驱动 | R10.1 |
-| 驱动版本号 | 0.8.3.1 |
-| 桌面助手 | R10.2 |
-| 平台 | Windows 11 ARM64 |
-| 最低 INF 系统版本 | Build 26100 |
-| 实测系统 | Build 28000.1575 |
-| 目标设备 | OnePlus Pad 2 Pro (OPD2413) |
-
-### 下载
-
-**推荐通过 GitHub Releases 下载预编译 ARM64 测试包。**
-
-下载后请先阅读 `START-HERE.txt` 和 `INSTALL.md`，按照说明检查兼容性、备份现有驱动并完成安装。
-
-项目提供以下内容：
-
-- ARM64 内核驱动及 INF
-- 本地测试签名证书
-- 四指虚拟桌面助手
-- PowerShell 检查与状态诊断脚本
-- 源代码及模拟测试
-- 安装、回退与构建文档
-
-### 键盘与触控板功能
-
-| 输入操作 | Windows 对应功能 |
-|---|---|
-| 搜索键 + 1~9、0、-、= | F1~F12 |
-| 顶排功能键 | Esc、亮度、触控板开关、截图、媒体控制、音量等 |
-| 单指滑动 | 移动鼠标指针 |
-| 单指轻点 / 按下 | 鼠标左键 |
-| 双指滑动 | 滚动页面 |
-| 双指轻点 / 按下 | 鼠标右键 |
-| 三指轻点 | 鼠标侧键 XButton1 |
-| 三指机械按下 | 鼠标中键，支持按住、拖动及释放 |
-| 四指向左滑动 | 切换下一个虚拟桌面 |
-| 四指向右滑动 | 切换上一个虚拟桌面 |
-
-**四指手势说明：**
-
-四指桌面切换由独立的桌面助手实现，需要额外启动 `OPD2413-Desktop.exe`。
-
-助手可以读取本地 Windows 桌面状态，并通过系统快捷键执行桌面切换及创建操作。其他键盘和触控板功能不依赖该助手。
-
-### 兼容性
-
-目前目标设备及环境：
-
-- OnePlus Pad 2 Pro
-- 设备代号：erhai
-- SoC：Snapdragon 8 Elite（SM8750）
-- Windows 11 ARM64
-- 已验证的专用 WoA UEFI / ACPI 环境
-- 原装 Pogo Pin 磁吸键盘
-
-目前在一台 OPD2413、Windows 11 ARM64 Build 28000.1575 环境中进行了实机验证。
-
-**注意：硬件 ID 相同并不代表不同固件具有相同的板级资源布局。请勿将本驱动用于其他设备或未经验证的固件。**
-
-### 安全警告
-
-本项目目前属于实验性社区开发项目，并非微软官方认证驱动。
-
-**安装前请务必阅读：**
-
-1. 内核驱动使用本地测试签名，未经微软官方认证。
-2. 安装需要 Windows 测试签名模式（Test Signing）。
-3. 测试模式会放宽整台系统的驱动签名要求。
-4. 安装过程涉及本地证书信任。
-5. 驱动直接访问主板时钟、GPIO 和串口资源。
-6. 不兼容的固件或硬件可能导致蓝屏、系统卡死或无法启动。
-
-请提前备份系统及重要数据，准备可用的恢复环境、恢复介质和备用输入设备。
-
-如果无法接受上述风险，请不要安装。
-
-### 已知限制
-
-- 尚未完成跨设备兼容性验证。
-- 本版本组合尚未完成冷启动及睡眠恢复验证。
-- 触控板未适配蓝牙工作模式。
-- 不提供 Windows 原生精确式触控板设置。
-- 四指手势依赖独立桌面助手。
-- 部分快速连续手势可能无法被正确识别。
-
-### 项目结构
-
-```text
-OPD2413-Pogo-WoA/
-├── source/          # 内核驱动源码
-├── helper/          # Windows 桌面助手源码
-├── dist/            # 预编译 ARM64 发布包
-├── build.ps1        # 内核驱动构建脚本
-├── build-helper.ps1 # 桌面助手构建脚本
-├── tests.ps1        # 模拟测试
-├── check.ps1        # 安装前检查
-├── status.ps1       # 驱动状态诊断
-├── START-HERE.txt   # 快速入门
-├── INSTALL.md       # 安装与回退说明
-└── BUILD.md         # 构建说明
-```
-
-### 反馈与贡献
-
-欢迎 Windows on ARM、OnePlus Pad 2 Pro 及相关驱动开发者参与测试和交流。
-
-提交问题时，请尽量提供：
-
-- 设备型号及固件版本
-- Windows 系统版本
-- 驱动版本
-- 问题复现步骤
-- 必要的诊断信息
-
-请勿公开个人信息、私钥或其他敏感日志。
-
----
-
-## English
-
-### Overview
-
-OPD2413 Pogo WoA is a community-developed Windows 11 ARM64 driver project for the **OnePlus Pad 2 Pro**.
-
-The project aims to bring native support for the original OnePlus magnetic keyboard and touchpad to Windows on ARM, using the device's physical Pogo Pin interface instead of Bluetooth pairing.
-
-### Features
-
-- Original keyboard input and Fn combinations
-- Brightness, volume and media control keys
-- Touchpad pointer movement and clicking
-- Two-finger scrolling and right-click
-- Three-finger mouse side button and middle-click
-- Four-finger horizontal gestures for Windows virtual desktops
-- Automatic virtual desktop creation and switching through a companion application
-
-### Version Information
-
-| Component | Version |
-|---|---|
-| Kernel driver | R10.1 |
-| Driver version | 0.8.3.1 |
-| Desktop helper | R10.2 |
-| Architecture | ARM64 |
-| Operating system | Windows 11 ARM64 |
-| Tested build | 28000.1575 |
-
-### Compatibility
-
-Designed specifically for:
-
-- OnePlus Pad 2 Pro (OPD2413)
-- Device codename: erhai
-- Qualcomm Snapdragon 8 Elite (SM8750)
-- Original magnetic Pogo Pin keyboard
-- Compatible Windows on ARM firmware
-
-Testing has been performed on one OPD2413 device running Windows 11 ARM64 Build 28000.1575.
-
-Hardware ID matching alone does not guarantee firmware compatibility.
-
-### Installation
-
-Please read `START-HERE.txt` and `INSTALL.md` before installing.
-
-The release package includes the ARM64 driver, local test certificate, desktop helper and diagnostic scripts.
-
-Follow the documented backup, certificate verification, installation and recovery procedures.
-
-### Disclaimer
-
-This is an experimental community project.
-
-The kernel driver uses a locally generated test signature and is not Microsoft-certified.
-
-Installation requires Windows Test Signing mode, which relaxes driver signature enforcement for the entire system.
-
-The driver directly accesses board-level clock, GPIO and UART resources. Incompatible firmware or hardware may cause system instability, BSODs or boot failures.
-
-Always back up your system and prepare recovery media before installation.
-
-**Use at your own risk.**
-
-### Source Code and Contributions
-
-Source code, build scripts, installation instructions and simulated tests are included in this repository.
-
-Contributions, compatibility reports and technical feedback from the Windows on ARM community are welcome.
-
----
-
-## Acknowledgements
-
-This project builds upon publicly available research and implementations from the OnePlus and Windows on ARM communities.
-
-Related references:
-
-- [OnePlusOSS – SM8750 Kernel Modules](https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8750)
-- [yzddmr6 – Linux SM8750](https://github.com/yzddmr6/linux-sm8750)
-- [yzddmr6 – OnePlus Pad 2 Pro macOS / WoA research](https://github.com/yzddmr6/onepluspad-2pro-macos)
-
-Original projects retain their respective licenses and attribution.
-
-**This repository currently does not specify an additional open-source license.**
-
----
-
-<sub>OPD2413 Pogo WoA · Community Experimental Project · Windows on ARM64</sub>
+项目包含驱动源码、INF、助手源码、模拟测试和发布包。直接安装请下载上面的测试包，解压后从 `START-HERE.txt` 开始。只想阅读源码可从 [device.c](source/device.c)、[input.h](source/input.h) 和 [Desktop.c](helper/Desktop.c) 开始。
